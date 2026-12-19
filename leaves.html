@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Leave management{% endblock %}{% block page_name %}Leave management{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">TIME OFF</div><h1>Leave management</h1><p>Submit, review and manage employee leave requests.</p></div></div>
+<section class="panel leave-form-panel"><div class="panel-heading"><div><h2>New leave request</h2><p>Submit a request on behalf of an employee.</p></div><span class="soft-tag"><i class="bi bi-calendar-heart"></i> Time off</span></div>
+<form method="post" class="form-grid leave-form">
+  <label>Employee<select name="employee_id" required><option value="">Select employee</option>{% for e in employees %}<option value="{{ e.id }}">{{ e.first_name }} {{ e.last_name }} · {{ e.employee_code }}</option>{% endfor %}</select></label>
+  <label>Leave type<select name="leave_type" required><option value="">Select type</option><option>Annual Leave</option><option>Sick Leave</option><option>Personal Leave</option><option>Unpaid Leave</option><option>Other</option></select></label>
+  <label>Start date<input type="date" name="start_date" required></label>
+  <label>End date<input type="date" name="end_date" required></label>
+  <label class="full-field">Reason<textarea name="reason" rows="2" placeholder="Add an optional note..."></textarea></label>
+  <div><button class="button primary" type="submit"><i class="bi bi-send"></i> Submit request</button></div>
+</form></section>
+<section class="panel"><div class="panel-heading"><div><h2>Leave requests</h2><p>Review employee time-off submissions.</p></div><span class="soft-tag">{{ leaves|length }} total requests</span></div>
+<div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>LEAVE TYPE</th><th>DATES</th><th>REASON</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
+{% for l in leaves %}<tr><td><div class="table-person"><div class="person-avatar">{{ l.first_name[0] }}{{ l.last_name[0] }}</div><div><strong>{{ l.first_name }} {{ l.last_name }}</strong><small>{{ l.employee_code }}</small></div></div></td><td>{{ l.leave_type }}</td><td>{{ l.start_date }}<small class="date-to">to {{ l.end_date }}</small></td><td class="reason-cell">{{ l.reason or '—' }}</td><td><span class="status {{ l.status|lower }}">{{ l.status }}</span></td><td>{% if l.status == 'Pending' %}<div class="decision-actions"><form method="post" action="{{ url_for('update_leave', leave_id=l.id, decision='approve') }}"><button class="icon-button approve" title="Approve" aria-label="Approve"><i class="bi bi-check-lg"></i></button></form><form method="post" action="{{ url_for('update_leave', leave_id=l.id, decision='reject') }}"><button class="icon-button danger" title="Reject" aria-label="Reject"><i class="bi bi-x-lg"></i></button></form></div>{% else %}<span class="muted">Reviewed</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty-state">No leave requests yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

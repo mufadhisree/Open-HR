@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}{% block page_name %}Attendance{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">TIME & ATTENDANCE</div><h1>Attendance</h1><p>Record employee check-ins and check-outs.</p></div></div>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Daily attendance</h2><p>Choose a date to view or record attendance.</p></div><form method="get" class="date-filter"><label for="attendance_date">Date</label><input id="attendance_date" type="date" name="attendance_date" value="{{ selected_date }}"><button class="button light">View</button></form></div>
+  <div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>CHECK IN</th><th>CHECK OUT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
+  {% for e in employees %}{% set r = record_map.get(e.id) %}<tr><td><div class="table-person"><div class="person-avatar">{{ e.first_name[0] }}{{ e.last_name[0] }}</div><div><strong>{{ e.first_name }} {{ e.last_name }}</strong><small>{{ e.employee_code }}</small></div></div></td><td>{{ e.department }}</td><td>{{ r.check_in if r and r.check_in else '—' }}</td><td>{{ r.check_out if r and r.check_out else '—' }}</td><td>{% if r %}<span class="status present">Present</span>{% else %}<span class="status pending">Not recorded</span>{% endif %}</td><td><form method="post" class="inline-action"><input type="hidden" name="employee_id" value="{{ e.id }}"><input type="hidden" name="attendance_date" value="{{ selected_date }}">{% if not r %}<button class="button small primary" name="action" value="check_in">Check in</button>{% elif not r.check_out %}<button class="button small light" name="action" value="check_out">Check out</button>{% else %}<span class="muted">Completed</span>{% endif %}</form></td></tr>
+  {% else %}<tr><td colspan="6" class="empty-state">No active employees found. Add employees to get started.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
